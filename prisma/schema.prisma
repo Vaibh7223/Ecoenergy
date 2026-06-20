@@ -1,0 +1,97 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model DashboardMetrics {
+  id                    String   @id @default(cuid())
+  energyConsumption     Float    @default(325)
+  monthlyCost           Float    @default(2450)
+  carbonEmission        Float    @default(145)
+  renewablePercentage   Float    @default(68)
+  sustainabilityScore   Float    @default(82)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+}
+
+model EnergyUsageData {
+  id                String   @id @default(cuid())
+  date              String
+  usage             Float
+  avg               Float
+  period            String   // "daily", "weekly", "monthly"
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@unique([date, period])
+}
+
+model Appliance {
+  id                String   @id @default(cuid())
+  name              String
+  status            String   @default("active") // "active", "inactive", "standby"
+  power             Float    // in watts
+  usage             Float    // in kWh
+  efficiency        Float    // percentage
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+model UploadedFile {
+  id                String   @id @default(cuid())
+  userId            String   @default("user_1")
+  fileName          String
+  fileType          String   // "csv", "excel", "json", "pdf"
+  filePath          String
+  status            String   @default("completed") // "pending", "processing", "completed", "failed"
+  rowsProcessed     Int      @default(0)
+  uploadDate        DateTime @default(now())
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([userId])
+  @@index([uploadDate])
+}
+
+model BillExtraction {
+  id                String   @id @default(cuid())
+  userId            String   @default("user_1")
+  fileName          String
+  filePath          String
+  consumerNumber    String?
+  meterNumber       String?
+  unitsConsumed     Float?
+  billAmount        Float?
+  dueDate           String?
+  billDate          String?
+  status            String   @default("completed") // "pending", "processing", "completed", "failed"
+  extractedData     String?  // JSON string with all extracted fields
+  uploadDate        DateTime @default(now())
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([userId])
+  @@index([uploadDate])
+}
+
+model BillAnalysis {
+  id                String   @id @default(cuid())
+  userId            String   @default("user_1")
+  billExtractionId  String
+  billExplanation   String?  // AI-generated explanation
+  costSavings       String?  // JSON array of savings suggestions
+  unusualCharges    String?  // JSON array of unusual charges detected
+  generatedAt       DateTime @default(now())
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([userId])
+  @@index([billExtractionId])
+}
